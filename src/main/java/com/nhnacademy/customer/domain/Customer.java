@@ -14,7 +14,6 @@ package com.nhnacademy.customer.domain;
 
 import com.nhnacademy.customer.exception.InsufficientFundsException;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.Objects;
 
