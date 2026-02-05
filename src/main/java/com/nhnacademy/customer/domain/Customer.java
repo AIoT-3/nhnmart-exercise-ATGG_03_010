@@ -28,50 +28,74 @@ public class Customer {
 
     public Customer(long id, String name, int money) {
         // TODO#1-1 id < 1 또는 name이 null이거나 ""인 경우, 또는 money < 0이면 IllegalArgumentException이 발생합니다.
-
+        if(id < 1 || name == null || name.isBlank() || money < 0){
+            throw new IllegalArgumentException();
+        }
         // TODO#1-2 id, name, money를 초기화합니다.
+        this.id = id;
+        this.name = name;
+        this.money = money;
     }
 
     public long getId() {
         // TODO#1-3 메서드를 구현하세요. id를 반환합니다.
-        return 0L;
+        return id;
     }
 
     public String getName() {
         // TODO#1-4 메서드를 구현하세요. name을 반환합니다.
-        return null;
+        return name;
     }
 
     public int getMoney() {
         // TODO#1-5 메서드를 구현하세요. money를 반환합니다.
-        return 0;
+        return money;
     }
 
     public void pay(int amount) throws InsufficientFundsException {
         // TODO#1-6 amount(결제할 금액) < 0이면 IllegalArgumentException이 발생합니다.
-
+        if(amount < 0){
+            throw new IllegalArgumentException();
+        }
         // TODO#1-7 money(회원 보유 금액) < amount(결제할 금액)이면 InsufficientFundsException이 발생합니다.
-
+        if(money < amount){
+            throw new InsufficientFundsException();
+        }
         // TODO#1-8 메서드를 구현합니다. money에서 amount만큼 차감합니다.
-
+        money -= amount;
         log.debug("customer: {}, pay : {}", this, amount);
     }
 
     @Override
     public String toString() {
         // TODO#1-9 id, name, money가 반환될 수 있도록 구현합니다.
-        return null;
+        return "id : "+id+" name : "+name+" money : "+money;
     }
 
     // TODO#1-10 Customer 객체 비교를 위해 구현합니다. (비교 기준: id, name, money 일치)
     @Override
     public boolean equals(Object o) {
-        return false;
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Customer customer = (Customer) o;
+
+        return id == customer.getId() && money == customer.getMoney()
+                && Objects.equals(name, customer.name);
+        // this.name이 null일 떄 예외 발생해서 이런식으로 씀 예시로 준 코드를 간단히 바꾼 것
+        // 생성자에서 name == null 예외 처리 했기 때문에 name.equals(customer.name) 도 사용 가능
     }
 
     // TODO#1-11 (id, name, money) 기준으로 hashCode()를 구현합니다.
     @Override
     public int hashCode() {
-        return 0;
+//        int result = (int)getId();
+//        result = 31 * result + (name != null ? name.hashCode() : 0);
+//        result = 31 * result + money;
+//        return result;
+// 이걸 한줄로 구현해주는게 밑에 코드
+        return Objects.hash(id, name, money);
+
+
     }
 }
