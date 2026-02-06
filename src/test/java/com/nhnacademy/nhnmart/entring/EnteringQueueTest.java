@@ -18,11 +18,13 @@ import org.junit.jupiter.api.*;
 import org.junit.platform.commons.function.Try;
 import org.junit.platform.commons.util.ReflectionUtils;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 @Slf4j
 class EnteringQueueTest {
     EnteringQueue enteringQueue;
     @BeforeEach
-    void setUp() {
+    void setUp() throws InterruptedException{
         enteringQueue = new EnteringQueue();
 
         /* TODO#3-9
@@ -31,31 +33,42 @@ class EnteringQueueTest {
             Customer{id=99, name='NHN아카데미99', money=1000000}
             1~99 고객을 생성 후 enteringQueue 대기열에 등록합니다.
          */
-
+        for(int i = 1; i < 100; i++){
+            enteringQueue.addCustomer(new Customer(i, "NHN아카데미"+i, 1000000));
+        }
     }
 
     @Test
     @DisplayName("default queue capacity = 100")
     void constructorTest_InitCapacity() throws Exception {
         Try<Object> capacity = ReflectionUtils.tryToReadFieldValue(EnteringQueue.class,"capacity",enteringQueue);
-        Assertions.assertEquals(100, (int)capacity.get() );
+        assertEquals(100, (int)capacity.get() );
     }
 
     @Test
     void addCustomer() throws Exception {
         // TODO#3-10 id=100인 고객을 enteringQueue에 등록하고 검증합니다.
-
+        enteringQueue = new EnteringQueue();
+        enteringQueue.addCustomer(new Customer(100, "NHN아카데미100", 1000000));
+        Customer customer = enteringQueue.getCustomer();
+        assertEquals(100, customer.getId());
+        assertEquals("NHN아카데미100", customer.getName());
+        assertEquals(1000000, customer.getMoney());
     }
 
     @Test
     @DisplayName("queue - poll test")
-    void getCustomer() {
+    void getCustomer() throws InterruptedException{
         // TODO#3-11 enteringQueue에서 enteringQueue.getCustomer() 호출 시 반환되는 값을 검증합니다.
+        Customer customer = enteringQueue.getCustomer();
+        assertEquals(1, customer.getId());
+        assertEquals("NHN아카데미1", customer.getName());
+        assertEquals(1000000, customer.getMoney());
     }
 
     @Test
     @DisplayName("blocking queue test : queue size : 100, 101번째 Customer를 추가한다면, Consumer에 의해서 소비될 때까지 대기합니다.")
-    void blockingTest() throws Exception {
+    void blockingTest() throws Exception{
 
         Thread producer = new Thread(new Runnable() {
             @Override
@@ -63,17 +76,32 @@ class EnteringQueueTest {
                 Customer customer100= new Customer(100L, "NHN아카데미100", 100_0000);
                 log.debug("2초 대기 후 101-customer 추가됨");
                 Customer customer101= new Customer(101L, "NHN아카데미101", 100_0000);
-                enteringQueue.addCustomer(customer100);
-                enteringQueue.addCustomer(customer101);
+                try{
+                    enteringQueue.addCustomer(customer100);
+                    enteringQueue.addCustomer(customer101);
+                } catch(InterruptedException e){
+                    throw new RuntimeException();
+                }
+
             }
         });
         producer.start();
 
         // TODO#3-12 2초 대기 후 enteringQueue.getCustomer() 호출해서 소비할 수 있도록 consumer Thread를 구현합니다.
-
+        Thread.sleep(2000);
+        Thread consumer = new Thread(() -> {
+            try{
+                Customer item = enteringQueue.getCustomer();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        consumer.start();
         // TODO#3-13 producer 또는 consumer 실행 중이라면 대기합니다. yield()를 이용해서 구현하세요.
-
+        while(consumer.isAlive()){
+            Thread.yield();
+        }
         int actual = enteringQueue.getQueueSize();
-        Assertions.assertEquals(100,actual);
+        assertEquals(100,actual);
     }
 }
