@@ -13,18 +13,12 @@
 package com.nhnacademy.customer.cart;
 
 import com.nhnacademy.customer.exception.ProductAlreadyExistsException;
-import lombok.Synchronized;
-import org.checkerframework.checker.units.qual.C;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.RandomAccess;
+
 
 import static org.junit.jupiter.api.Assertions.*;
 
