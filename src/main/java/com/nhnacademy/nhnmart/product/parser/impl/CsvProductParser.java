@@ -22,8 +22,10 @@ import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,13 +39,16 @@ public class CsvProductParser implements ProductParser {
     private InputStream inputStream;
 
     public CsvProductParser() {
-        // TODO#6-2-1 기본 생성자 구현, getProductsStream()을 이용해서 inputStream을 초기화합니다.
-
+        //  TODO#6-2-1 기본 생성자 구현, getProductsStream()을 이용해서 inputStream을 초기화합니다.
+        this.inputStream = getProductsStream();
     }
 
     public CsvProductParser(InputStream inputStream){
         // TODO#6-2-2 inputStream parameter로 전달됩니다. 초기화합니다.
-
+        if(inputStream == null){
+            throw new IllegalArgumentException();
+        }
+        this.inputStream = inputStream;
     }
 
     @Override
@@ -53,15 +58,41 @@ public class CsvProductParser implements ProductParser {
             - https://github.com/nhnacademy-bootcamp/java-dev-settings/blob/main/docs/06.maven/02.Maven/06.pom.xml.adoc 참고합니다.
             - ProductParser interface의 getProductsStream()를 이용해서 구현합니다.
          */
+        if(this.inputStream == null){
+            return new ArrayList<>();
+        }
         List<Product> products = new ArrayList<>();
+        try(BufferedReader reader = new BufferedReader(new InputStreamReader(this.inputStream))){
+            String line;
+            int id = 1;
+            while((line = reader.readLine()) != null){
+                if(line.contains("품목")){
+                    continue;
+                }
+                String[] parts = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
+                String p = parts[4];
+                p = p.replace("\"", "");
+                p = p.replace(",", "");
+                int price = Integer.parseInt(p.trim());
 
-
+                Product product = new Product(
+                   id++, parts[0], parts[1], parts[2], parts[3], price, 0
+                );
+                products.add(product);
+            }
+        } catch(IOException e){
+            throw new RuntimeException();
+        }
+        // 품목,메이커,스펙,단위,가격
+        //주방세제,LG,(750㎖) 자연퐁 스팀워시 레몬,개,"9,900"
         return products;
     }
 
     @Override
     public void close() throws IOException {
         // TODO#6-2-5 inputStream 객체가 존재하면 close() 메서드를 호출해서 자원을 해제합니다.
-        
+        if(this.inputStream != null){
+            this.inputStream.close();
+        }
     }
 }

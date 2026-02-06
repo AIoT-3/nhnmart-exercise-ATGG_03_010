@@ -12,6 +12,7 @@
 
 package com.nhnacademy.nhnmart.product.domain;
 
+import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Objects;
@@ -19,6 +20,7 @@ import java.util.Objects;
 /**
  * Mart에서 판매되는 제품
  */
+@Getter
 public class Product {
 
     // Product ID
@@ -44,63 +46,86 @@ public class Product {
 
     public Product(long id, String item, String maker, String specification, String unit, int price, int quantity) {
         // TODO#6-1-1 Product 생성자의 parameter 검증을 통과하지 못한다면 IllegalArgumentException이 발생합니다.
-
+        if(id < 0 || price < 0 || quantity < 0){
+            throw new IllegalArgumentException();
+        }
+        if (StringUtils.isBlank(item) ||
+                StringUtils.isBlank(maker) ||
+                StringUtils.isBlank(specification) ||
+                StringUtils.isBlank(unit)){
+            throw new IllegalArgumentException();
+        }
 
         // TODO#6-1-2 Product attribute를 초기화합니다.
-
+        this.id = id;
+        this.item = item;
+        this.maker = maker;
+        this.specification = specification;
+        this.unit = unit;
+        this.price = price;
+        this.quantity = quantity;
     }
-
-    public long getId() {
-        // TODO#6-1-3 Product ID 반환
-        return 0L;
-    }
-
-    public String getItem() {
-        // TODO#6-1-4 item 반환
-        return null;
-    }
-
-    public String getMaker() {
-        // TODO#6-1-5 maker 반환
-        return null;
-    }
-
-    public String getSpecification() {
-        // TODO#6-1-6 specification 반환
-        return null;
-    }
-
-    public String getUnit() {
-        // TODO#6-1-7 unit 반환
-        return null;
-    }
-
-    public int getPrice() {
-        // TODO#6-1-8 price 반환
-        return 0;
-    }
-
-    public int getQuantity() {
-        // TODO#6-1-9 quantity 반환
-        return 0;
-    }
+// @GETTER 쓸거라 다 주석 처리
+//    public long getId() {
+//        // TODO#6-1-3 Product ID 반환
+//        return 0L;
+//    }
+//
+//    public String getItem() {
+//        // TODO#6-1-4 item 반환
+//        return null;
+//    }
+//
+//    public String getMaker() {
+//        // TODO#6-1-5 maker 반환
+//        return null;
+//    }
+//
+//    public String getSpecification() {
+//        // TODO#6-1-6 specification 반환
+//        return null;
+//    }
+//
+//    public String getUnit() {
+//        // TODO#6-1-7 unit 반환
+//        return null;
+//    }
+//
+//    public int getPrice() {
+//        // TODO#6-1-8 price 반환
+//        return 0;
+//    }
+//
+//    public int getQuantity() {
+//        // TODO#6-1-9 quantity 반환
+//        return 0;
+//    }
 
     public void setQuantity(int quantity) {
         // TODO#6-1-10 quantity 수정, quantity < 0이면 IllegalArgumentException 발생
-
+        if(quantity < 0){
+            throw new IllegalArgumentException();
+        }
+        this.quantity = quantity;
     }
 
     // TODO#6-1-11 equals를 구현합니다.
     @Override
     public boolean equals(Object o) {
-
-        return false;
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Product product = ((Product) o);
+        return id == product.id && price == product.price && quantity == product.quantity
+                && Objects.equals(item, product.item)
+                && Objects.equals(maker, product.maker)
+                && Objects.equals(specification, product.specification)
+                && Objects.equals(unit, product.unit);
     }
 
     // TODO#6-1-12 hashCode를 구현합니다.
     @Override
     public int hashCode() {
-        return 0;
+        return Objects.hash(id, item, maker, specification, unit, price, quantity);
     }
 
     @Override
