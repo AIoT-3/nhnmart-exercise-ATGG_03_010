@@ -22,7 +22,7 @@ import org.junit.platform.commons.util.ReflectionUtils;
 class EnteringQueueTest {
     EnteringQueue enteringQueue;
     @BeforeEach
-    void setUp() {
+    void setUp() throws InterruptedException{
         enteringQueue = new EnteringQueue();
 
         /*
@@ -57,7 +57,7 @@ class EnteringQueueTest {
 
     @Test
     @DisplayName("queue - poll test")
-    void getCustomer() {
+    void getCustomer() throws InterruptedException{
         // enteringQueue에서 enteringQueue.getCustomer() 호출 시 반환되는 값을 검증합니다.
         Customer actual = enteringQueue.getCustomer();
         Customer excepted = new Customer(1L, "NHN아카데미1",100_0000);
@@ -75,8 +75,12 @@ class EnteringQueueTest {
                 Customer customer100= new Customer(100L, "NHN아카데미100",100_0000);
                 log.debug("2초 대기 후 101-customer 추가됨");
                 Customer customer101= new Customer(101L, "NHN아카데미101",100_0000);
-                enteringQueue.addCustomer(customer100);
-                enteringQueue.addCustomer(customer101);
+                try{
+                    enteringQueue.addCustomer(customer100);
+                    enteringQueue.addCustomer(customer101);
+                } catch(InterruptedException e){
+                    throw new RuntimeException();
+                }
             }
         });
         producer.start();

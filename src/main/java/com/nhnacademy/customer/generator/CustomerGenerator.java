@@ -17,7 +17,6 @@ import com.devskiller.jfairy.producer.person.Person;
 import com.nhnacademy.customer.domain.Customer;
 import com.nhnacademy.nhnmart.entring.EnteringQueue;
 import lombok.extern.slf4j.Slf4j;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -32,14 +31,20 @@ public class CustomerGenerator implements Runnable {
     //회원 번호 Id 생성
     private AtomicLong atomicId;
 
+    private Fairy fairy;
+
     //회원이 보유한 default money
     private final static int DEFAULT_MONEY=10_00000;
 
     public CustomerGenerator(EnteringQueue enteringQueue) {
         // TODO#4-1 enteringQueue null이면 'IllegalArgumentException'이 발생하는지 검증합니다.
-
+        if(enteringQueue == null){
+            throw new IllegalArgumentException();
+        }
         // TODO#4-2 enteringQueue, atomicId를 0으로 초기화합니다.
-
+        this.enteringQueue = enteringQueue;
+        this.atomicId = new AtomicLong();
+        this.fairy = Fairy.create();
     }
 
     @Override
@@ -49,6 +54,17 @@ public class CustomerGenerator implements Runnable {
             - while 조건을 수정하세요.
             - 1초 간격으로 회원을 enteringQueue의 대기열에 등록합니다.
         */
+        while(!Thread.currentThread().isInterrupted()){
+            try{
+                Customer customer = generate();
+                Thread.sleep(1000);
+                enteringQueue.addCustomer(customer);
+            } catch(InterruptedException e){
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+
     }
 
     private Customer generate(){
@@ -58,7 +74,11 @@ public class CustomerGenerator implements Runnable {
             - 회원이름은 랜덤으로 생성됩니다.
                - 회원이름 생성 시 https://github.com/Devskiller/jfairy 이용해서 구현합니다.
          */
-
-        return null;
+        long id = atomicId.incrementAndGet(); // 번호 생성
+        fairy = Fairy.create(); // 이름 생성
+        Person person = fairy.person(); // 이름 생성
+        String name = person.getFullName();
+        //int money = fairy.baseProducer().randomBetween(1, 10_000_000); // 돈 생성
+        return new Customer(id, name, DEFAULT_MONEY);
     }
 }

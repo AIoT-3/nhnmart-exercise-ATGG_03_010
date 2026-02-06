@@ -14,9 +14,8 @@ package com.nhnacademy.nhnmart.entring;
 
 import com.nhnacademy.customer.domain.Customer;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.LinkedList;
 import java.util.Queue;
+import java.util.concurrent.ArrayBlockingQueue;
 
 /**
  * NHNMart 입장 대기열을 구현합니다.
@@ -26,63 +25,52 @@ import java.util.Queue;
 @Slf4j
 public class EnteringQueue {
 
-    // queue를 이용해서 mart 입장 대기열을 구현합니다.
-    private final Queue<Customer> queue;
+    //queue를 이용해서 mart 입장 대기열을 구현합니다.
+    private Queue<Customer> queue;
 
-    // 기본 대기열 QueueSize = 100명
+    //기본 대기열 QueueSize = 100명
     private static final int DEFAULT_CAPACITY = 100;
-    private final int capacity;
+    private int capacity;
     public EnteringQueue(){
-        // 기본 생성자 구현, capacity = DEFAULT_CAPACITY입니다.
+        // TODO#3-1 기본 생성자 구현, capacity = DEFAULT_CAPACITY입니다.
         this(DEFAULT_CAPACITY);
     }
 
     public EnteringQueue(int capacity) {
-        // capacity <= 0이면 IllegalArgumentException이 발생합니다.
+        // TODO#3-2 capacity <= 0이면 IllegalArgumentException이 발생합니다.
         if(capacity <= 0){
             throw new IllegalArgumentException();
         }
-
-        // capacity와 queue를 초기화합니다.
+        // TODO#3-3 capacity와 queue를 초기화합니다.
         this.capacity = capacity;
-        queue = new LinkedList<>();
+        queue = new ArrayBlockingQueue<>(capacity);
+
     }
 
-    public synchronized void addCustomer(Customer customer){
-        /* 대기열에 고객을 추가하는 메서드를 구현합니다.
-           - queue.size() >= capacity 이면 대기할 수 있도록 구현합니다.
+    public synchronized void addCustomer(Customer customer) throws InterruptedException{
+        /* TODO#3-4 대기열에 고객을 추가하는 메서드를 구현합니다.
+           - queue.size() >= capacity이면 대기할 수 있도록 구현합니다.
         */
-
         while(queue.size() >= capacity){
-            try {
-                wait();
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
+            wait();
         }
-
-        // queue에 고객을 추가하고 대기하고 있는 Thread를 깨웁니다.
+        // TODO#3-5 queue에 고객을 추가하고 대기하고 있는 Thread를 깨웁니다.
         queue.add(customer);
-
         notifyAll();
     }
 
-    public synchronized Customer getCustomer(){
-        // queue가 비어 있다면 대기합니다.
-        while (queue.isEmpty()){
-            try {
-                wait();
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
+    public synchronized Customer getCustomer() throws InterruptedException{
+        // TODO#3-6 queue가 비어 있다면 대기합니다.
+        while(queue.isEmpty()){
+            wait();
         }
-
-        // queue에서 Customer를 반환합니다. 대기하고 있던 Thread를 깨웁니다.
+        // TODO#3-7 queue에서 Customer를 반환합니다. 대기하고 있던 Thread를 깨웁니다.
+        Customer customer = queue.poll();
         notifyAll();
-        return queue.poll();
+        return customer;
     }
 
-    // queue size를 반환합니다.
+    // TODO#3-8 queue size를 반환합니다.
     public int getQueueSize(){
         return queue.size();
     }
