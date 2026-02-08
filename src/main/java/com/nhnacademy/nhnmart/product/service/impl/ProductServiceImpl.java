@@ -21,8 +21,6 @@ import com.nhnacademy.nhnmart.product.repository.ProductRepository;
 import com.nhnacademy.nhnmart.product.service.ProductService;
 
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 
 /*
     - ProductServiceImpl은 ProductService의 구현체
