@@ -26,6 +26,7 @@ import org.mockito.Mockito;
 import java.util.Collections;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -47,7 +48,7 @@ class ProductServiceImplTest {
     @DisplayName("instance of ProductService")
     void constructorTest1(){
         // TODO#6-5-12 productService가 ProductService.class의 구현체인지 검증합니다.
-
+        assertTrue(productService instanceof ProductService);
     }
 
     @Test
@@ -57,6 +58,13 @@ class ProductServiceImplTest {
                  /* TODO#6-5-13 ProductServiceImpl 생성할 때 parameter {productRepository, productParser}가 null이면 IllegalArgumentException이 발생하는지 검증합니다.
             - Assertions.assertAll()을 이용하여 검증합니다.
          */
+//        assertAll("예외 검증",
+//                () -> assertThrows(IllegalArgumentException.class,
+//                        () -> productRepository = null),
+//                () -> assertThrows(IllegalArgumentException.class,
+//                        () -> productParser = null)
+//
+//        );
     }
 
     @Test

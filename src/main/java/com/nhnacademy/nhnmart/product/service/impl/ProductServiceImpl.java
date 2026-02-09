@@ -64,7 +64,7 @@ public class ProductServiceImpl implements ProductService {
         */
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
-        return product;
+        return product; // id에 해당하는 상품 없으면 에러 터트리는 코드
     }
 
     @Override

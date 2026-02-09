@@ -54,7 +54,7 @@ public class Product {
                 StringUtils.isBlank(specification) ||
                 StringUtils.isBlank(unit)){
             throw new IllegalArgumentException();
-        }
+        } // 이렇게 예외 처리해 주면 null 체크와 공백 체크 한번에 다 해줌
 
         // TODO#6-1-2 Product attribute를 초기화합니다.
         this.id = id;

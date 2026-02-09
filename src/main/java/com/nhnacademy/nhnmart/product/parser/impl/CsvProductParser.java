@@ -40,7 +40,7 @@ public class CsvProductParser implements ProductParser {
 
     public CsvProductParser() {
         //  TODO#6-2-1 기본 생성자 구현, getProductsStream()을 이용해서 inputStream을 초기화합니다.
-        this.inputStream = getProductsStream();
+        this.inputStream = getProductsStream(); // csv 파일에서 데이터 읽어서 product 객체의 리스트로 변환하는 역할
     }
 
     public CsvProductParser(InputStream inputStream){
@@ -70,15 +70,19 @@ public class CsvProductParser implements ProductParser {
                     continue;
                 }
                 String[] parts = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
-                String p = parts[4];
-                p = p.replace("\"", "");
-                p = p.replace(",", "");
-                int price = Integer.parseInt(p.trim());
+                try{
+                    String p = parts[4];
+                    p = p.replace("\"", ""); // 가격에 " 제거
+                    p = p.replace(",", ""); // 가격 안에 ,도 제거
+                    int price = Integer.parseInt(p.trim());
 
-                Product product = new Product(
-                   id++, parts[0], parts[1], parts[2], parts[3], price, 0
-                );
-                products.add(product);
+                    Product product = new Product(
+                            id++, parts[0], parts[1], parts[2], parts[3], price, 0
+                    );
+                    products.add(product); // 리스트에 넣어주는데 제공되지 않은 id와 quantity 값은 알아서 처리
+                } catch(NumberFormatException e){
+                    throw new CsvParsingException();
+                }
             }
         } catch(IOException e){
             throw new RuntimeException();
